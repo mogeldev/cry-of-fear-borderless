@@ -1,0 +1,16 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cmd /c .\build.cmd
+      - run: Compress-Archive Install.cmd, borderless.asi, cof.exe.manifest, LICENSE cry-of-fear-borderless.zip
+      - run: gh release create $env:GITHUB_REF_NAME cry-of-fear-borderless.zip --title $env:GITHUB_REF_NAME --notes "Download the zip, extract it and run Install.cmd. Steps are in the README."
+        env:
+          GH_TOKEN: ${{ github.token }}
